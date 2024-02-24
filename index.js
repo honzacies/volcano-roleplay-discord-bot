@@ -19,4 +19,4 @@ console.log(`[Volcano] Načítám eventy...`)
 loadEvents()
 console.log(`[Volcano] Eventy načteny, přihlašování...`)
 
-this.client.login("MTIwMTU4ODg5MDM2MDg4MTMwNg.GHYkDD.MPmZhvIW4G2NbxFVNNF5TdbhC_gyaLlWcnQvSQ")
+this.client.login("MTIwMTU4ODg5MDM2MDg4MTMwNg.GwdJuP.kto4fwU5W6dPm88Cr6stGvo-dXv7UtXWKT9T5U")
