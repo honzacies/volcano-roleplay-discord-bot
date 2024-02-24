@@ -350,7 +350,7 @@ module.exports.run = (interaction) => {
         let embed = new EmbedBuilder()
             .setDescription([
                 `# Ahoj, ${user.username}!`,
-                `Máme pro tebe super zprávu! Byl ti zrušen ticket blacklist. Znamená to, že máš znovu přístup k ticketům a můžeš je znovu používat.`,
+                `Máme pro tebe super zprávu! Byl ti zrušen bot blacklist. Znamená to, že máš znovu přístup k ticketům a můžeš je znovu používat.`,
                 `\u200b`,
                 `**Důvod:** \`\`\`${reason}\`\`\``,
                 `Zodpovědný moderátor: <@${interaction.user.id}>`,
@@ -359,7 +359,7 @@ module.exports.run = (interaction) => {
             .setTimestamp()
 
         let logEmbed = new EmbedBuilder()
-            .setTitle("Ticket - Whitelist")
+            .setTitle("Bot - Whitelist")
             .setDescription([
                 `**Důvod:** \`\`\`${reason}\`\`\``,
                 `Zodpovědný moderátor: <@${interaction.user.id}>`,
@@ -369,7 +369,7 @@ module.exports.run = (interaction) => {
 
         let interactionEmbed = new EmbedBuilder()
             .setDescription([
-                `Ticket Whitelist pro <@${user.id}> byl úspěšně udělen.`,
+                `Bot Whitelist pro <@${user.id}> byl úspěšně udělen.`,
             ].join("\n"))
             .setColor(colors.default)
 
@@ -395,7 +395,7 @@ module.exports.run = (interaction) => {
         let embed = new EmbedBuilder()
             .setDescription([
                 `# Ahoj, ${user.username}!`,
-                `Je nám líto, ale dostal jsi ticket blacklist. Co to pro tebe znamená? Nebudeš moct vytvářet nové tickety. Proti tomuto trestu se samozřejmě můžeš odvolat, můžeš například zkusit kontaktovat jednoho z členů našeho Teamu. Bližší informace o blacklistu:`,
+                `Je nám líto, ale dostal jsi bot blacklist. Nebudeš moct používat Volcano Utilities. Proti tomuto trestu se samozřejmě můžeš odvolat v našich ticketech, nebo u někoho z našeho Teamu. Bližší info o bot blacklistu:`,
                 `\u200b`,
                 `**Důvod:** \`\`\`${reason}\`\`\``,
                 `Zodpovědný moderátor: <@${interaction.user.id}>`,

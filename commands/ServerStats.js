@@ -1,6 +1,7 @@
 const { EmbedBuilder, SlashCommandBuilder, ChannelType, ActionRowBuilder } = require("discord.js");
 const { colors } = require("../managers/valuesManager");
 const { buttons } = require("../managers/serverStatsManager");
+const { config } = require("../managers/configManager");
 
 module.exports.data = new SlashCommandBuilder()
     .setName("serverstats")
@@ -60,17 +61,13 @@ module.exports.run = async (interaction) => {
 
         const channels = [
             {
-                gets: "allMembers",
-                display: "All Members: <allMembers>"
-            },
-            {
                 gets: "members",
                 display: "Members: <members>",
             },
             {
-                gets: "bots",
-                display: "Bots: <bots>"
-            }
+                gets: "whiteListed",
+                display: "Whitelisted: <whitelisted>"
+            },
         ]
 
         let embed = new EmbedBuilder()
@@ -89,25 +86,15 @@ module.exports.run = async (interaction) => {
 
         const guild = interaction.guild
         const category = await guild.channels.create({ name: "📊 SERVER STATS 📊", type: ChannelType.GuildCategory, position: 1 })
-        const allMembers = await guild.channels.create({ name: `${channels[0].display.replace("<allMembers>", guildMembers.size)}`, type: finalType, parent: category })
-        const members = await guild.channels.create({ name: `${channels[1].display.replace("<members>", guildMembers.filter(m => !m.user.bot).size)}`, type: finalType, parent: category })
-        const bots = await guild.channels.create({ name: `${channels[2].display.replace("<bots>", guildMembers.filter(m => m.user.bot).size)}`, type: finalType, parent: category })
+        const allMembers = await guild.channels.create({ name: `${channels[0].display.replace("<members>", guildMembers.filter(m => !m.user.bot))}`, type: finalType, parent: category })
+        const members = await guild.channels.create({ name: `${channels[1].display.replace("<whitelisted>", guildMembers.filter(m => m.roles.cache.get(config.get("whitelistRole"))).size)}`, type: finalType, parent: category })
 
         serverStatsConfig.set("allMembers", allMembers.id)
         serverStatsConfig.set("members", members.id)
-        serverStatsConfig.set("bots", bots.id)
 
         const row = new ActionRowBuilder()
             .addComponents(buttons.addButton())
         
         interaction.reply({ embeds: [embed], ephemeral: true, components: [row] })
-    }
-    if (subcommand === "add-stat") {
-        const role = interaction.options.getRole("role")
-        const string = interaction.options.getString("string")
-
-        const roleMembers = role.members
-
-        console.log(roleMembers)
     }
 }

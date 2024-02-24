@@ -1,4 +1,5 @@
 const {SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { botWhitelistUser, botBlacklistUser, getBlacklistInfo } = require("../managers/userManager");
 
 module.exports.data = new SlashCommandBuilder()
     .setName("bot")
@@ -89,7 +90,7 @@ module.exports.run = (interaction) => {
         user.send({ embeds: [embed] })
         interaction.reply({ embeds: [interactionEmbed], ephemeral: true })
         moderationLogChannel(interaction).send({ embeds: [logEmbed] })
-        blackListMember(interaction, reason, user)
+        botBlacklistUser(interaction, reason, user)
     }
     if(command === "whitelist") {
         const user = interaction.options.getUser("user")
@@ -134,6 +135,31 @@ module.exports.run = (interaction) => {
         user.send({ embeds: [embed] })
         interaction.reply({ embeds: [interactionEmbed], ephemeral: true })
         moderationLogChannel(interaction).send({ embeds: [logEmbed] })
-        whiteListMember(user)
+        botWhitelistUser(user)
+    }
+    if(command === "blacklist-info") {
+        const user = interaction.options.getUser("user")
+
+        if(!isTicketBlacklisted(interaction)) {
+            let errorEmbed = new EmbedBuilder()
+            .setDescription([
+                `Uživatel není v blacklistu.`
+            ].join("\n"))
+            .setColor(colors.red)
+            interaction.reply({ embeds: [errorEmbed], ephemeral: true })
+            return
+        }
+
+        const info = getBlacklistInfo(user)
+
+        let embed = new EmbedBuilder()
+            .setTitle(`${user.username}`)
+            .setDescription([
+                `**Důvod:** \`\`\`${info.reason}\`\`\``,
+                `Zodpovědný moderátor: <@${info.by}>`,
+                `Přístup odebrán: ${info.since}`
+            ].join("\n"))
+            .setColor(colors.default)
+        interaction.reply({ embeds: [embed], ephemeral: true })
     }
 }
