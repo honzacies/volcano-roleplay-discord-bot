@@ -53,7 +53,7 @@ module.exports.data = new SlashCommandBuilder()
     ))
 
 module.exports.other = {
-    mustBeTrusted: true
+    mustBeTrusted: false
 }
 
 module.exports.run = (interaction) => {
@@ -61,7 +61,6 @@ module.exports.run = (interaction) => {
     if (command === "setup") {
         if (!isManager(interaction)) {
             let error = new EmbedBuilder()
-                .setTitle("Chyba")
                 .setDescription(`Potřebuješ mít oprávnění k tomuto příkazu!`)
                 .setColor(colors.red)
             interaction.reply({ embeds: [error], ephemeral: true })
@@ -75,7 +74,7 @@ module.exports.run = (interaction) => {
         const components = new ActionRowBuilder().addComponents(buttons.addButton, buttons.approveButton)
 
         let embed = new EmbedBuilder()
-            .setTitle("Náhled")
+            .setTitle("Welcomer - Náhled")
             .setDescription(embedContent.replace("{username}", interaction.user.username))
             .setColor(embedColor)
         interaction.reply({ embeds: [embed], ephemeral: false, components: [components] })
@@ -85,7 +84,6 @@ module.exports.run = (interaction) => {
     if (command === "reset") {
         if (!isManager(interaction)) {
             let error = new EmbedBuilder()
-                .setTitle("Chyba")
                 .setDescription(`Potřebuješ mít oprávnění k tomuto příkazu!`)
                 .setColor(colors.red)
             interaction.reply({ embeds: [error], ephemeral: true })
@@ -93,8 +91,7 @@ module.exports.run = (interaction) => {
         }
 
         let embed = new EmbedBuilder()
-            .setTitle("Welcomer")
-            .setDescription(`Hodnoty byly resetovány.`)
+            .setDescription(`Hodnoty Welcomeru byly resetovány.`)
             .setColor(colors.default)
         interaction.reply({ embeds: [embed], ephemeral: false })
 
@@ -103,7 +100,6 @@ module.exports.run = (interaction) => {
     if (command === "enable") {
         if (!isManager(interaction)) {
             let error = new EmbedBuilder()
-                .setTitle("Chyba")
                 .setDescription(`Potřebuješ mít oprávnění k tomuto příkazu!`)
                 .setColor(colors.red)
             interaction.reply({ embeds: [error], ephemeral: true })
@@ -112,16 +108,15 @@ module.exports.run = (interaction) => {
 
         if (isEnabled()) {
             let embed = new EmbedBuilder()
-                .setTitle("Welcomer")
                 .setDescription(`Welcomer je již aktivován.`)
                 .setColor(colors.default)
             interaction.reply({ embeds: [embed], ephemeral: true })
+            return
         }
 
         enable()
 
         let embed = new EmbedBuilder()
-            .setTitle("Welcomer")
             .setDescription(`Welcomer byl aktivován.`)
             .setColor(colors.default)
         interaction.reply({ embeds: [embed], ephemeral: false })
@@ -129,7 +124,6 @@ module.exports.run = (interaction) => {
     if (command === "disable") {
         if (!isManager(interaction)) {
             let error = new EmbedBuilder()
-                .setTitle("Chyba")
                 .setDescription(`Potřebuješ mít oprávnění k tomuto příkazu!`)
                 .setColor(colors.red)
             interaction.reply({ embeds: [error], ephemeral: true })
@@ -138,16 +132,15 @@ module.exports.run = (interaction) => {
 
         if (!isEnabled()) {
             let embed = new EmbedBuilder()
-                .setTitle("Welcomer")
                 .setDescription(`Welcomer je již deaktivován.`)
                 .setColor(colors.default)
             interaction.reply({ embeds: [embed], ephemeral: true })
+            return
         }
 
         disable()
 
         let embed = new EmbedBuilder()
-            .setTitle("Welcomer")
             .setDescription(`Welcomer byl deaktivován.`)
             .setColor(colors.default)
         interaction.reply({ embeds: [embed], ephemeral: false })
@@ -155,7 +148,6 @@ module.exports.run = (interaction) => {
     if (command === "preview") {
         if (!isManager(interaction)) {
             let error = new EmbedBuilder()
-                .setTitle("Chyba")
                 .setDescription(`Potřebuješ mít oprávnění k tomuto příkazu!`)
                 .setColor(colors.red)
             interaction.reply({ embeds: [error], ephemeral: true })
@@ -176,6 +168,7 @@ module.exports.run = (interaction) => {
         })
 
         let embed = new EmbedBuilder()
+            .setTitle("Welcomer - Náhled")
             .setDescription(welcomerConfigFile.get("messageContent").replace("{username}", interaction.user.username).replace("\n", `\n`).replace("\\n", `\n`))
             .setColor(welcomerConfigFile.get("color"))
             .setImage(welcomerConfigFile.get("image"))

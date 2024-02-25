@@ -1,7 +1,7 @@
 const { EmbedBuilder, SlashCommandBuilder, ChannelType, ActionRowBuilder } = require("discord.js");
 const { colors } = require("../managers/valuesManager");
 const { buttons } = require("../managers/serverStatsManager");
-const { config } = require("../managers/configManager");
+const { config, serverStatsConfig } = require("../managers/configManager");
 
 module.exports.data = new SlashCommandBuilder()
     .setName("serverstats")
@@ -17,7 +17,6 @@ module.exports.data = new SlashCommandBuilder()
                     .setDescription("Typ kanálů, které budou sloužit pro ServerStats.")
                     .setRequired(true)
                     .addChoices(
-                        { name: "Text", value: "text" },
                         { name: "Voice", value: "voice" },
                         { name: "Stage", value: "stage" }
                     )
@@ -25,36 +24,26 @@ module.exports.data = new SlashCommandBuilder()
     ))
     .addSubcommand(command => (
         command
-            .setName("add-stat")
-            .setDescription(`Nastaví nový kanál pro server stats`)
-            .addRoleOption(option => (
-                option
-                    .setName("role")
-                    .setDescription(`Role, kterou bot bude sledovat.`)
-                    .setRequired(true)
-            ))
-            .addStringOption(option => (
-                option
-                    .setName("string")
-                    .setDescription(`Název, který bude použit pro kanál.`)
-                    .setRequired(true)
-            ))
+            .setName("disable")
+            .setDescription(`Dočasně vypne ServerStats.`)
+    ))
+    .addSubcommand(command => (
+        command
+            .setName("enable")
+            .setDescription(`Zapne znovu ServerStats.`)
     ))
 
 module.exports.other = {
-    mustBeTrusted: true
+    mustBeTrusted: true,
+    disabled: true
 }
 
 module.exports.run = async (interaction) => {
     const subcommand = interaction.options.getSubcommand()
     if (subcommand === "setup") {
-        const simpl = require("simpl.db")
-        const serverStatsConfig = new simpl.Database({ dataFile: "./Database/server/ServerStatsConfig.json" })
-
         const type = interaction.options.getString("type")
 
         const channelTypes = {
-            text: ChannelType.GuildText,
             voice: ChannelType.GuildVoice,
             stage: ChannelType.GuildStageVoice
         }
@@ -71,12 +60,10 @@ module.exports.run = async (interaction) => {
         ]
 
         let embed = new EmbedBuilder()
-            .setTitle("Server Stats")
             .setDescription([
                 "Seznam kanálů:",
                 `\`${channels.map(ch => `${ch.gets}`).join(", ")}\``,
                 `\u200b`,
-                "Pokud chceš přidat kanál, klikni na tlačítko níže."
             ].join("\n"))
             .setColor(colors.default)
 
@@ -86,15 +73,49 @@ module.exports.run = async (interaction) => {
 
         const guild = interaction.guild
         const category = await guild.channels.create({ name: "📊 SERVER STATS 📊", type: ChannelType.GuildCategory, position: 1 })
-        const allMembers = await guild.channels.create({ name: `${channels[0].display.replace("<members>", guildMembers.filter(m => !m.user.bot))}`, type: finalType, parent: category })
-        const members = await guild.channels.create({ name: `${channels[1].display.replace("<whitelisted>", guildMembers.filter(m => m.roles.cache.get(config.get("whitelistRole"))).size)}`, type: finalType, parent: category })
+        const members = await guild.channels.create({ name: `${channels[0].display.replace("<members>", guildMembers.filter(m => !m.user.bot).size)}`, type: finalType, parent: category })
+        const whitelisted = await guild.channels.create({ name: `${channels[1].display.replace("<whitelisted>", guildMembers.filter(m => m.roles.cache.get(config.get("whitelistRole"))).size)}`, type: finalType, parent: category })
 
-        serverStatsConfig.set("allMembers", allMembers.id)
         serverStatsConfig.set("members", members.id)
-
-        const row = new ActionRowBuilder()
-            .addComponents(buttons.addButton())
+        serverStatsConfig.set("whitelisted", whitelisted.id)
         
-        interaction.reply({ embeds: [embed], ephemeral: true, components: [row] })
+        interaction.reply({ embeds: [embed], ephemeral: true })
+    }
+    if (subcommand === "enable") {
+        if(serverStatsConfig.get("disabled") === false) {
+            let embed = new EmbedBuilder()
+                .setDescription(`ServerStats je aktivní.`)
+                .setColor(colors.red)
+            interaction.reply({ embeds: [embed], ephemeral: true })
+        } else {
+            let embed = new EmbedBuilder()
+                .setDescription(`ServerStats je nyní aktivní.`)
+                .setColor(colors.default)
+            interaction.reply({ embeds: [embed], ephemeral: true })
+
+            serverStatsConfig.set("disabled", false)
+
+            const guildMembers = await interaction.guild.members.fetch()
+            const members = interaction.guild.channels.cache.get(serverStatsConfig.get("members"))
+            if(members) {
+                const channelName = members.name.split(":")
+                members.setName(channelName[0] + ": " + guildMembers)
+            }
+        }
+    }
+    if (subcommand === "disable") {
+        if(serverStatsConfig.get("disabled") === true) {
+            let embed = new EmbedBuilder()
+                .setDescription(`ServerStats je neaktivní.`)
+                .setColor(colors.red)
+            interaction.reply({ embeds: [embed], ephemeral: true })
+        } else {
+            let embed = new EmbedBuilder()
+                .setDescription(`ServerStats je nyní neaktivní.`)
+                .setColor(colors.default)
+            interaction.reply({ embeds: [embed], ephemeral: true })
+
+            serverStatsConfig.set("disabled", true)
+        }
     }
 }

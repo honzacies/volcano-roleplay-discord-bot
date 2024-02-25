@@ -257,7 +257,7 @@ module.exports.run = (interaction) => {
         const info = ticketInfo(interaction)
 
         let embed = new EmbedBuilder()
-            .setTitle("Ticket Info")
+            .setTitle(`#${interaction.channel.name}`)
             .setDescription([
                 `**Tvůrce:** ${info.creator}`,
                 `**Vytvořen:** \`${info.createdAt}\``,

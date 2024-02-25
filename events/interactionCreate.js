@@ -15,10 +15,18 @@ module.exports.loadEvent = () => {
             if(getCommand(interaction.commandName)) {
                 if(getCommand(interaction.commandName).other.mustBeTrusted === true) {
                     if(isTrusted(interaction)) {
-                        getCommand(interaction.commandName).run(interaction)
+                        if(getCommand(interaction.commandName).other.disabled === true) {
+                            let embed = new EmbedBuilder()
+                                    .setDescription([
+                                        `Tento příkaz je dočasně zakázán.`
+                                    ].join("\n"))
+                                    .setColor(colors.red)
+                                interaction.reply({ embeds: [embed] })
+                        } else {
+                            getCommand(interaction.commandName).run(interaction)
+                        }
                     } else {
                         let embed = new EmbedBuilder()
-                            .setTitle("Chyba!")
                             .setDescription(`K tomuto příkazu potřebuješ mít roli \`Trusted\`.`)
                             .setColor(colors.red)
                         interaction.reply({ embeds: [embed], ephemeral: true })
@@ -27,16 +35,23 @@ module.exports.loadEvent = () => {
                     if(getCommand(interaction.commandName).other.devOnly === true) {
                         if(interaction.user.id !== "900801159424512020") {
                             let embed = new EmbedBuilder()
-                                .setTitle("Chyba")
                                 .setDescription([
                                     `Tento příkaz je pouze pro vývojáře <@900801159424512020>.`
                                 ].join("\n"))
-                                .setColor("Red")
-                                .setTimestamp()
+                                .setColor(colors.red)
                             interaction.reply({ embeds: [embed] })
                             return
                         } else {
-                            getCommand(interaction.commandName).run(interaction)
+                            if(getCommand(interaction.commandName).other.disabled === true) {
+                                let embed = new EmbedBuilder()
+                                        .setDescription([
+                                            `Tento příkaz je dočasně zakázán.`
+                                        ].join("\n"))
+                                        .setColor(colors.red)
+                                    interaction.reply({ embeds: [embed], ephemeral: true })
+                            } else {
+                                getCommand(interaction.commandName).run(interaction)
+                            }
                         }
                     } else {
                         getCommand(interaction.commandName).run(interaction)

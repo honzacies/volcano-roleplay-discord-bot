@@ -1,5 +1,6 @@
 const {SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const simpl = require("simpl.db");
+const { colors } = require("../managers/valuesManager");
 
 module.exports.data = new SlashCommandBuilder()
     .setName("config")
@@ -54,7 +55,12 @@ module.exports.run = (interaction) => {
 
         const Config = new simpl({ dataFile: "./Database/server/" + file })
         Config.set(name, value)
-        interaction.reply({ content: "Hodnota byla změněna.", ephemeral: true })
+
+        let embed = new EmbedBuilder()
+            .setColor(colors.default)
+            .setDescription(`Hodnota byla změněna.`)
+
+        interaction.reply({ embeds: [embed], ephemeral: true })
     }
     if(command === "delete") {
         const name = interaction.options.getString("name")
@@ -62,6 +68,11 @@ module.exports.run = (interaction) => {
 
         const Config = new simpl({ dataFile: "./Database/server/" + file })
         Config.delete(name)
-        interaction.reply({ content: "Hodnota byla odstraněna.", ephemeral: true })
+
+        let embed = new EmbedBuilder()
+            .setColor(colors.default)
+            .setDescription(`Hodnota byla odstraněna.`)
+
+        interaction.reply({ embeds: [embed], ephemeral: true })
     }
 }
